@@ -1,15 +1,19 @@
 package com.springbootacademy.pointofsale.service.impl;
 
+import com.springbootacademy.pointofsale.dto.paginated.PaginatedResponseItemDTO;
 import com.springbootacademy.pointofsale.dto.request.ItemSaveRequestDTO;
 import com.springbootacademy.pointofsale.dto.responce.ItemGetResponceDTO;
 import com.springbootacademy.pointofsale.entity.Item;
+import com.springbootacademy.pointofsale.exception.DuplicateKeyException;
+import com.springbootacademy.pointofsale.exception.NotFoundException;
 import com.springbootacademy.pointofsale.repo.ItemRepo;
 import com.springbootacademy.pointofsale.service.ItemService;
 import com.springbootacademy.pointofsale.util.mappers.ItemMapper;
 import org.modelmapper.ModelMapper;
 import org.modelmapper.TypeToken;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.dao.DuplicateKeyException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -28,7 +32,7 @@ public class ItemServiceIMPL implements ItemService {
     private ItemMapper itemMapper;
 
     @Override
-    public void SaveItem(ItemSaveRequestDTO itemSaveRequestDTO) {
+    public String SaveItem(ItemSaveRequestDTO itemSaveRequestDTO) {
 
         //       Item item = new Item(
         //                   1,
@@ -57,10 +61,8 @@ public class ItemServiceIMPL implements ItemService {
         } else {
 
             throw new DuplicateKeyException("Already Added");
-
         }
-
-
+        return null;
     }
 
 
@@ -98,5 +100,45 @@ public class ItemServiceIMPL implements ItemService {
         } else {
             throw new RuntimeException("Item not active");
         }
+    }
+
+    @Override
+    public List<ItemGetResponceDTO> getItemByActiveStatus(boolean activeStatus) {
+        boolean b = true;
+        List<Item> items = itemRepo.findAllByActiveStateEquals(activeStatus);
+
+        if (!items.isEmpty()) {
+
+            List<ItemGetResponceDTO> itemGetResponceDTOS = itemMapper.entityListToDtoList(items);
+            return itemMapper.entityListToDtoList(items);
+
+        } else {
+            throw new NotFoundException("Item not active");
+        }
+    }
+
+
+
+
+    @Override
+    public PaginatedResponseItemDTO getItemByActiveStatusWithPaginated(boolean activeStatus, int page, int size) {
+
+        Page<Item>  items = itemRepo.findAllByActiveStateEquals(activeStatus , PageRequest.of(page , size));
+
+        int count = itemRepo.countAllByActiveStateEquals(activeStatus);
+
+        if(items.getSize()>size){
+            throw new NotFoundException("No Data");
+
+        }
+        PaginatedResponseItemDTO paginatedResponseItemDTO;
+        paginatedResponseItemDTO = new PaginatedResponseItemDTO(
+
+        itemMapper.ListDTOToPage(items) , count
+
+);
+
+
+        return  paginatedResponseItemDTO;
     }
 }

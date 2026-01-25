@@ -3,6 +3,7 @@ package com.springbootacademy.pointofsale.service.impl;
 import com.springbootacademy.pointofsale.dto.CustomerDTO;
 import com.springbootacademy.pointofsale.dto.request.CustomerUpdateDTO;
 import com.springbootacademy.pointofsale.entity.Customer;
+import com.springbootacademy.pointofsale.exception.NotFoundException;
 import com.springbootacademy.pointofsale.repo.CustomerRepo;
 import com.springbootacademy.pointofsale.service.CustomerService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,27 +85,49 @@ private CustomerRepo customerRepo;
 
     }
 
+
+
+
+
+
+
+
     @Override
     public List<CustomerDTO> getAllCustomers() {
 
-        List<Customer> getAllCustomers =  customerRepo.findAll();
-        List<CustomerDTO> customerDTOLists =  new ArrayList<>();
 
-        for(Customer customer : getAllCustomers){
-            CustomerDTO customerDTO = new CustomerDTO(
-                    customer.getCustomerId(),
-                    customer.getCustomerName(),
-                    customer.getCustomerAddress(),
-                    customer.getCustomerSalary(),
-                    customer.getCustomerNIC(),
-                    customer.isActiveStatus(),
-                    customer.getContactNumbers()
-            );
-            customerDTOLists.add(customerDTO);
+        List<Customer> getAllCustomers = customerRepo.findAll();
+
+
+        if (!getAllCustomers.isEmpty()) {
+            List<CustomerDTO> customerDTOLists = new ArrayList<>();
+
+            for (Customer customer : getAllCustomers) {
+                CustomerDTO customerDTO = new CustomerDTO(
+                        customer.getCustomerId(),
+                        customer.getCustomerName(),
+                        customer.getCustomerAddress(),
+                        customer.getCustomerSalary(),
+                        customer.getCustomerNIC(),
+                        customer.isActiveStatus(),
+                        customer.getContactNumbers()
+                );
+                customerDTOLists.add(customerDTO);
+            }
+
+            return customerDTOLists;
+        } else{
+            throw new NotFoundException("no data here");
         }
-
-        return customerDTOLists;
     }
+
+
+
+
+
+
+
+
 
     @Override
     public String deleteCustomer(int customerId) {

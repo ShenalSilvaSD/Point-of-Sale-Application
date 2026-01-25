@@ -1,9 +1,14 @@
 package com.springbootacademy.pointofsale.controller;
 
+import com.springbootacademy.pointofsale.dto.paginated.PaginatedResponseItemDTO;
 import com.springbootacademy.pointofsale.dto.request.ItemSaveRequestDTO;
 import com.springbootacademy.pointofsale.dto.responce.ItemGetResponceDTO;
 import com.springbootacademy.pointofsale.service.ItemService;
+import com.springbootacademy.pointofsale.util.StandardResponse;
+import jakarta.validation.constraints.Max;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,12 +25,22 @@ public class ItemController {
     private ItemService itemService;
 
 
+
+
 @PostMapping ( path = {"/save"} )
 
-    public String SaveItem (@RequestBody ItemSaveRequestDTO itemSaveRequestDTO){
+    public ResponseEntity<StandardResponse> SaveItem (@RequestBody ItemSaveRequestDTO itemSaveRequestDTO){
 
-    itemService.SaveItem(itemSaveRequestDTO);
-    return "Item saved successfully";
+
+    String message = itemService.SaveItem(itemSaveRequestDTO);
+
+    ResponseEntity<StandardResponse> response;
+
+    response = new ResponseEntity<StandardResponse>(
+            new StandardResponse(201, "success" , message),
+            HttpStatus.CREATED) ;
+
+    return response ;
 
 }
 
@@ -38,11 +53,18 @@ public class ItemController {
         params = "name"
 )
 
-public List<ItemGetResponceDTO> getItemByNameAndStatus(@RequestParam(value = "name") String itemName){
+public ResponseEntity<StandardResponse> getItemByNameAndStatus(@RequestParam(value = "name") String itemName){
 
 
 List<ItemGetResponceDTO> itemDTOS =  itemService.getItemByNameAndStatus(itemName);
-        return itemService.getItemByNameAndStatus(itemName);
+
+    ResponseEntity<StandardResponse> response;
+    response = new ResponseEntity<StandardResponse>(
+            new StandardResponse(200, "success" , itemDTOS),
+            HttpStatus.OK) ;
+
+
+        return response;
     }
 
 
@@ -61,7 +83,35 @@ List<ItemGetResponceDTO> itemDTOS =  itemService.getItemByNameAndStatus(itemName
     }
 
 
+
+
+    @GetMapping(
+            path = "/get-all-item-by-status",
+            params = {"activeStatus","page", "size"}
+    )
+    public ResponseEntity<StandardResponse> getItemByActiveStatus(
+            @RequestParam(value = "activeStatus") boolean activeStatus,
+            @RequestParam(value = "page") int page,
+            @RequestParam(value = "size") @Max(50)int size
+
+    ){
+       // List<ItemGetResponceDTO> itemDTOS =  itemService.getItemByActiveStatus(activeStatus , page , size);
+        PaginatedResponseItemDTO  PaginatedResponseItemDTO   = itemService.getItemByActiveStatusWithPaginated(activeStatus , page , size);
+
+        ResponseEntity<StandardResponse> response;
+        response = new ResponseEntity<StandardResponse>(
+                new StandardResponse(20, "success" , PaginatedResponseItemDTO),
+                HttpStatus.CREATED) ;
+
+        return response ;
+    }
+
 }
+
+
+
+
+
 
 
 

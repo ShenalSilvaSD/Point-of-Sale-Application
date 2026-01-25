@@ -3,3 +3,5 @@
 target/
 out/
 .mvn/
+config.bat
+node_modules
